@@ -1,12 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { departments } from "@/lib/mock-data";
 import { useAppointments } from "@/hooks/use-appointments";
 
-export default function AppointmentsPage() {
-  const [department, setDepartment] = useState("");
-  const { data, isPending, isError, error, isFetching } = useAppointments(department);
+function AppointmentsView() {
+  const searchParams = useSearchParams();
+  const urlDepartment = searchParams.get("department") ?? "";
+  // Match the param to a canonical option so the select reflects it.
+  const initialDepartment =
+    departments.find(
+      (name) => name.toLowerCase() === urlDepartment.toLowerCase()
+    ) ?? urlDepartment;
+  const [department, setDepartment] = useState(initialDepartment);
+  const limit = searchParams.get("limit") ?? "";
+  const { data, isPending, isError, error, isFetching } = useAppointments(
+    department,
+    limit
+  );
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-6">
@@ -60,5 +72,13 @@ export default function AppointmentsPage() {
         </table>
       )}
     </section>
+  );
+}
+
+export default function AppointmentsPage() {
+  return (
+    <Suspense>
+      <AppointmentsView />
+    </Suspense>
   );
 }

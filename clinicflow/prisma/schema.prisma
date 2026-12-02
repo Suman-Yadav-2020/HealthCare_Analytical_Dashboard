@@ -1,0 +1,28 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Department {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  appointments Appointment[]
+}
+
+model Appointment {
+  id           Int        @id @default(autoincrement())
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  scheduledAt  DateTime
+  status       String
+  waitMinutes  Int
+
+  @@index([departmentId, scheduledAt])
+}

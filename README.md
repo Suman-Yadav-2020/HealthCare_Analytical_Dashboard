@@ -35,3 +35,16 @@ Filtering On the server via ?department= Fetch everything, filter in the browser
 Data source (for now) Synthetic mock data module Real DB from day one Lets me build and test the UI and caching first, with no real patient data. The data access sits behind one function, so Postgres replaces it later.
 
 department is in the queryKey because the key identifies the data. If every filter used ["appointments"], Cardiology and Neurology would share one cache entry, and you'd see the wrong department's data. Putting the filter in the key gives each combination its own entry and triggers a fetch when it changes.
+
+First, add these rows to your README decisions table now that Postgres works:
+
+Decision Chosen Rejected Why
+Database Postgres MongoDB Appointments and departments are relational, so foreign keys keep the data consistent. pgvector later lets RAG live in the same database.
+ORM Prisma Raw SQL / Drizzle Readable schema, generated types, and versioned migrations. Drizzle is a fair alternative if I needed closer SQL control.
+Index Composite on (department_id, scheduled_at) No index / separate indexes Matches the dashboard's main query (department, then date range). Slower writes are acceptable for a read-heavy app.
+
+Write the "Why" cells in your own words.
+
+Other security basics to know for interviews
+
+Validation: Zod at API boundaries, rejected: trusting client input
