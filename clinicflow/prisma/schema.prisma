@@ -14,6 +14,18 @@ model Department {
   id           Int           @id @default(autoincrement())
   name         String        @unique
   appointments Appointment[]
+  users        User[]
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  email        String      @unique
+  name         String?
+  passwordHash String
+  // "ADMIN" or "DOCTOR" — kept as String to match `Appointment.status`.
+  role         String
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
 }
 
 model Appointment {

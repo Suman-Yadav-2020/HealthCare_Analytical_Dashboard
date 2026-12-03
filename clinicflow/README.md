@@ -85,3 +85,23 @@ Rate limiting: protects expensive endpoints (especially the AI route, where each
 Interview-ready answer
 
 "Client-side validation is for UX, but it can be bypassed completely, because anyone can call the API directly. So the server validates every input at the boundary with Zod, and treats the client as untrusted."
+
+## Demo auth
+
+Sign-in lives at `/login`. Credentials are **fake demo users**, seeded by
+`npx prisma db seed` — do not reuse them anywhere real:
+
+| Email                    | Password    | Role   | Sees            |
+| ------------------------ | ----------- | ------ | --------------- |
+| `admin@clinicflow.test`  | `admin123`  | ADMIN  | All departments |
+| `doctor@clinicflow.test` | `doctor123` | DOCTOR | Cardiology only |
+
+Passwords are bcrypt-hashed in `User.passwordHash`; sessions are JWTs in an
+Auth.js cookie. `AUTH_SECRET` must be set in `.env.local` (see `.env.example`).
+
+The testing pyramid
+
+Layer Tool What it tests How many
+Unit Vitest Pure logic: Zod schemas, helper functions Many, fast
+Component React Testing Library A component's behavior as a user sees it Some
+End-to-end Playwright A full journey in a real browser A few (5-8)

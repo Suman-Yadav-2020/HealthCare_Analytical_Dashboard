@@ -1,8 +1,14 @@
 import type { NextRequest } from "next/server";
+import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
 import { appointmentsQuery } from "@/lib/schemas";
 
 export async function GET(request: NextRequest) {
+  const session = await auth();
+  if (!session?.user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const parsed = appointmentsQuery.safeParse(
     Object.fromEntries(request.nextUrl.searchParams)
   );
@@ -14,10 +20,16 @@ export async function GET(request: NextRequest) {
   }
   const { department, limit } = parsed.data;
 
+  // Doctors only see their own department; admins can filter or see all.
+  const where =
+    session.user.role === "DOCTOR"
+      ? { departmentId: session.user.departmentId ?? -1 }
+      : department
+        ? { department: { name: { equals: department, mode: "insensitive" as const } } }
+        : undefined;
+
   const appointments = await prisma.appointment.findMany({
-    where: department
-      ? { department: { name: { equals: department, mode: "insensitive" } } }
-      : undefined,
+    where,
     include: { department: true },
     orderBy: { scheduledAt: "asc" },
     take: limit,

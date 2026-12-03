@@ -4,6 +4,7 @@ config({ path: ".env.local" });
 
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import bcrypt from "bcryptjs";
 
 const DEPARTMENTS = [
   "Cardiology",
@@ -20,8 +21,8 @@ const START_MS = Date.UTC(2026, 11, 1, 8, 0);
 // Deterministic RNG so reseeds produce the same data.
 function mulberry32(seed: number) {
   return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
+    seed = Math.imul(seed, 1);
+    seed = Math.imul(seed + 0x6d2b79f5, 1);
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -33,6 +34,7 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   await prisma.appointment.deleteMany();
+  await prisma.user.deleteMany();
   await prisma.department.deleteMany();
 
   const departments = await prisma.department.createManyAndReturn({
@@ -52,7 +54,37 @@ async function main() {
   }));
   await prisma.appointment.createMany({ data });
 
-  console.log(`Seeded ${departments.length} departments, ${data.length} appointments`);
+  // Demo users — fake credentials, bcrypt-hashed. See README.
+  const [adminHash, doctorHash] = await Promise.all([
+    bcrypt.hash("admin123", 10),
+    bcrypt.hash("doctor123", 10),
+  ]);
+  await prisma.user.createMany({
+    data: [
+      {
+        email: "admin@clinicflow.test",
+        name: "Demo Admin",
+        passwordHash: adminHash,
+        role: "ADMIN",
+      },
+      {
+        email: "doctor@clinicflow.test",
+        name: "Demo Doctor",
+        passwordHash: doctorHash,
+        role: "DOCTOR",
+        departmentId: departments[0].id,
+      },
+    ],
+  });
+
+  console.log(
+    `Seeded ${departments.length} departments, ${data.length} appointments, 2 users`
+  );
 }
 
-main().finally(() => prisma.$disconnect());
+main()
+  .finally(() => prisma.$disconnect())
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { navItems } from "@/lib/navigation";
+import { logout } from "@/app/login/actions";
 
 type HeaderProps = {
   onMenuClick: () => void;
@@ -31,6 +32,14 @@ export function Header({ onMenuClick }: HeaderProps) {
         <span className="flex size-8 items-center justify-center rounded-full bg-muted font-medium text-foreground">
           D
         </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => logout()}
+          aria-label="Sign out"
+        >
+          <LogOut />
+        </Button>
       </div>
     </header>
   );
