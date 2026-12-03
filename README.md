@@ -1,5 +1,7 @@
 # ClinicFlow
 
+![CI](https://github.com/Suman-Yadav-2020/HealthCare_Analytical_Dashboard/actions/workflows/ci.yml/badge.svg)
+
 A patient-flow analytics dashboard for clinic managers, built with synthetic data only.
 It shows wait times, appointments and no-show rates by department, and will include an AI "Ask your data" panel.
 **Stack:** Next.js (App Router), TypeScript, Tailwind + shadcn/ui, React Query, Zustand, Postgres, Playwright.
