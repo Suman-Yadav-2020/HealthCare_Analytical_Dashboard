@@ -1,8 +1,12 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
+import { AskPanel } from "@/components/dashboard/ask-panel";
 
 async function DepartmentList() {
+  // auth() uses crypto before it reads cookies, so opt out of prerendering first.
+  await connection();
   const session = await auth();
   // Doctors only see their own department; admins see all.
   const departments = await prisma.department.findMany({
@@ -39,6 +43,7 @@ export default function OverviewPage() {
           <DepartmentList />
         </Suspense>
       </section>
+      <AskPanel />
     </div>
   );
 }

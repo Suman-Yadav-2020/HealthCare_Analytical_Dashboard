@@ -50,3 +50,6 @@ Write the "Why" cells in your own words.
 Other security basics to know for interviews
 
 Validation: Zod at API boundaries, rejected: trusting client input
+It saves cost and time. E2E is the slowest and most expensive job: it starts Postgres, seeds data, and installs a browser. If lint or a unit test already failed, running E2E would burn several minutes on a build you know is broken. (Public repos get free CI minutes, but private repos have a monthly limit, and it's good practice either way.)
+You get a faster signal. A lint or type error shows up in about a minute, without waiting for E2E.
+Failures are easier to read. If the unit tests are red, you fix those first. When E2E fails after check passed, you know the problem is in the integration, not a basic code error.
