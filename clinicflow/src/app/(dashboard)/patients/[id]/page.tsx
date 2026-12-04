@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ type PatientDetail = {
   }[];
 };
 
-export default function PatientDetailPage() {
+function PatientDetailView() {
   const { id } = useParams<{ id: string }>();
   const { data, isPending, isError, error } = useQuery<PatientDetail>({
     queryKey: ["patients", id],
@@ -151,5 +152,13 @@ export default function PatientDetailPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function PatientDetailPage() {
+  return (
+    <Suspense>
+      <PatientDetailView />
+    </Suspense>
   );
 }
