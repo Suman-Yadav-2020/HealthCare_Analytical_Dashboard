@@ -2,8 +2,10 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { departments } from "@/lib/mock-data";
 import { useAppointments } from "@/hooks/use-appointments";
+import { RiskBadge, StatusBadge } from "@/components/dashboard/status-badge";
 
 function AppointmentsView() {
   const searchParams = useSearchParams();
@@ -52,20 +54,39 @@ function AppointmentsView() {
           <thead className="border-b text-muted-foreground">
             <tr>
               <th className="py-2 font-medium">ID</th>
+              <th className="py-2 font-medium">Patient</th>
               <th className="py-2 font-medium">Department</th>
               <th className="py-2 font-medium">Date</th>
               <th className="py-2 font-medium">Status</th>
               <th className="py-2 font-medium">Wait (min)</th>
+              <th className="py-2 font-medium">No-show risk</th>
             </tr>
           </thead>
           <tbody>
             {data.map((appointment) => (
               <tr key={appointment.id} className="border-b last:border-0">
                 <td className="py-2">{appointment.id}</td>
+                <td className="py-2">
+                  {appointment.patient ? (
+                    <Link
+                      href={`/patients/${appointment.patient.id}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {appointment.patient.name}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td className="py-2">{appointment.department}</td>
                 <td className="py-2">{new Date(appointment.date).toLocaleString()}</td>
-                <td className="py-2 capitalize">{appointment.status}</td>
+                <td className="py-2">
+                  <StatusBadge status={appointment.status} />
+                </td>
                 <td className="py-2">{appointment.waitTimeMinutes}</td>
+                <td className="py-2">
+                  <RiskBadge risk={appointment.noShowRisk} />
+                </td>
               </tr>
             ))}
           </tbody>

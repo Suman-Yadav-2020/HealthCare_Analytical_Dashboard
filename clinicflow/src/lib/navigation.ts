@@ -1,4 +1,4 @@
-import { CalendarDays, LayoutDashboard, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, CircleDollarSign, LayoutDashboard, Users, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -10,4 +10,5 @@ export const navItems: NavItem[] = [
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Patients", href: "/patients", icon: Users },
   { label: "Appointments", href: "/appointments", icon: CalendarDays },
+  { label: "Revenue", href: "/revenue", icon: CircleDollarSign },
 ];

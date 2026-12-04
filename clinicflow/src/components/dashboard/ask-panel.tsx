@@ -5,12 +5,13 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ToolResult, type ToolPart } from "./tool-result";
 
 const transport = new DefaultChatTransport({ api: "/api/ask" });
 
 export function AskPanel() {
   const [input, setInput] = useState("");
-  const { messages, sendMessage, status, error } = useChat({ id: "clinic-ask", transport });
+  const { messages, sendMessage, status, stop, error } = useChat({ id: "clinic-ask", transport });
   const busy = status === "submitted" || status === "streaming";
 
   return (
@@ -33,7 +34,16 @@ export function AskPanel() {
             }
           >
             {message.parts.map((part, i) =>
-              part.type === "text" ? <span key={i}>{part.text}</span> : null
+              part.type === "text" ? (
+                <span key={`${message.id}-${i}`}>{part.text}</span>
+              ) : part.type.startsWith("tool-") ? (
+                <ToolResult
+                  key={`${message.id}-${i}`}
+                  part={part as ToolPart}
+                  sendMessage={(m) => void sendMessage(m)}
+                  busy={busy}
+                />
+              ) : null
             )}
           </li>
         ))}
@@ -54,7 +64,7 @@ export function AskPanel() {
           e.preventDefault();
           const text = input.trim();
           if (!text || busy) return;
-          sendMessage({ text });
+          void sendMessage({ text });
           setInput("");
         }}
       >
@@ -69,10 +79,16 @@ export function AskPanel() {
           placeholder="e.g. What does a no-show rate tell a clinic manager?"
           className="h-8 flex-1 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         />
-        <Button type="submit" disabled={busy || !input.trim()}>
-          <Send />
-          Ask
-        </Button>
+        {busy ? (
+          <Button type="button" variant="outline" onClick={stop}>
+            Stop
+          </Button>
+        ) : (
+          <Button type="submit" disabled={!input.trim()}>
+            <Send />
+            Ask
+          </Button>
+        )}
       </form>
     </section>
   );

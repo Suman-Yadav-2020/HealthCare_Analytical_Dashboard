@@ -28,13 +28,49 @@ model User {
   department   Department? @relation(fields: [departmentId], references: [id])
 }
 
+model Patient {
+  id           Int            @id @default(autoincrement())
+  name         String
+  phone        String?
+  appointments Appointment[]
+  notes        ClinicalNote[]
+}
+
+model Invoice {
+  id            Int         @id @default(autoincrement())
+  appointmentId Int         @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  amountCents   Int
+  status        String // pending, paid, overdue
+  issuedAt      DateTime
+  paidAt        DateTime?
+}
+
+model ClinicalNote {
+  id            Int         @id @default(autoincrement())
+  appointmentId Int
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  patientId     Int?
+  patient       Patient?    @relation(fields: [patientId], references: [id])
+  author        String
+  body          String
+  createdAt     DateTime    @default(now())
+}
+
 model Appointment {
-  id           Int        @id @default(autoincrement())
+  id           Int            @id @default(autoincrement())
   departmentId Int
-  department   Department @relation(fields: [departmentId], references: [id])
+  department   Department     @relation(fields: [departmentId], references: [id])
+  patientId    Int?
+  patient      Patient?       @relation(fields: [patientId], references: [id])
   scheduledAt  DateTime
+  // Booking time drives lead time, a no-show risk factor.
+  createdAt    DateTime       @default(now())
+  bookedVia    String         @default("staff")
   status       String
   waitMinutes  Int
+  notes        ClinicalNote[]
+  invoice      Invoice?
 
   @@index([departmentId, scheduledAt])
 }
